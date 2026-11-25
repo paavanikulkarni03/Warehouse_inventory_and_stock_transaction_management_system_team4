@@ -1,0 +1,10 @@
+product_id,name,category,price,reorder_threshold,status
+1,Fortune Sunflower Oil 1L,Sunflower Oil,145,8,ACTIVE
+2,Saffola Sunflower Oil 1L,Sunflower Oil,158,8,ACTIVE
+3,Dhara Groundnut Oil 1L,Groundnut Oil,190,6,ACTIVE
+4,Idhayam Sesame Oil 1L,Sesame Oil,285,5,ACTIVE
+5,KLF Coconut Oil 1L,Coconut Oil,235,6,ACTIVE
+6,True Elements Flaxseed Oil 250ml,Flaxseed Oil,310,4,ACTIVE
+7,Figaro Olive Oil 1L,Olive Oil,720,3,ACTIVE
+8,Dabur Castor Oil 200ml,Castor Oil,145,4,ACTIVE
+9,Bajaj Almond Oil 200ml,Almond Oil,185,4,ACTIVE

@@ -1,0 +1,5 @@
+warehouse_id,name,type,latitude,longitude,address,status
+1,Main Warehouse,MAIN,15.3615,75.0848,"Gokul Road Industrial Area, Hubballi, Karnataka, India",ACTIVE
+2,Sub-Warehouse 1,SUB,15.3692,75.1217,"Vidyanagar, Hubballi, Karnataka, India",ACTIVE
+3,Sub-Warehouse 2,SUB,15.3665,75.1436,"Keshwapur, Hubballi, Karnataka, India",ACTIVE
+4,Sub-Warehouse 3,SUB,15.3442,75.1342,"Old Hubballi, Karwar Road, Hubballi, Karnataka, India",ACTIVE

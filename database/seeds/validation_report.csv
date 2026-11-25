@@ -1,0 +1,8 @@
+Check,Passed,Notes
+12 required tables present,True,12 tables
+Inventory rows cover 4 warehouses x 9 products,True,36 rows
+Unique warehouse-product inventory pairs,True,36 unique pairs
+Order item pairs unique,True,No duplicate product lines per order
+Reservations reconcile to inventory reserved_stock,True,Active reservation quantities match inventory
+Stock balances nonnegative,True,All rows pass
+All foreign keys resolve,True,IDs constructed against parent rows

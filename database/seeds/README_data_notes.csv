@@ -1,0 +1,14 @@
+Item,Description
+Dataset type,"Synthetic, schema-aligned demonstration dataset; not production data."
+Currency,"INR (₹). Product prices are illustrative sample values, not verified retailer prices."
+Product catalogue,Nine example SKUs across the eight agreed oil categories; pack size and brand are encoded in product name.
+Stock unit,"Inventory quantities represent packs/units of the corresponding SKU, not litres."
+Warehouses,One Main Warehouse and three Sub-Warehouses; addresses and approximate coordinates represent Hubballi (Karnataka, India) localities.
+Users,Seed password_hash values are placeholders. The application must create secure bcrypt hashes and demo credentials during setup.
+Relationships,CSV IDs are designed to match across the 12 tables; import in FK dependency order.
+Inventory reconciliation,Active reservations are reflected in Inventory.reserved_stock. Returns affect stock/quarantine according to disposition.
+Order allocation,Existing rows are demonstration history. New checkout must call E1 and revalidate/reserve with E2; do not blindly copy sample assignments.
+Audit entity_id,Polymorphic reference to the relevant entity; it is not a single conventional FK.
+Schema additions for MVP,"Users.warehouse_id, Orders.payment_method and Orders.delivery_address support role routing, COD and delivery."
+Cart,"Cart is frontend state for MVP; persistence requires additional cart tables, intentionally not included in the 12-table schema."
+Scope,"No live payment gateway, supplier procurement, GPS tracking or financial refund processing."

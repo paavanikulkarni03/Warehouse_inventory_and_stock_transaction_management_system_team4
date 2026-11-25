@@ -1,0 +1,7 @@
+user_id,role_id,name,email,password_hash,status,warehouse_id
+1,4,System Admin,admin@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,
+2,2,Sub 1 Salesperson,sales.sub1@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,2
+3,2,Sub 2 Salesperson,sales.sub2@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,3
+4,2,Sub 3 Salesperson,sales.sub3@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,4
+5,3,Main Warehouse Manager,manager.main@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,1
+6,1,Demo Customer,customer@warehouse.demo,GENERATE_BCRYPT_HASH_ON_SETUP,ACTIVE,

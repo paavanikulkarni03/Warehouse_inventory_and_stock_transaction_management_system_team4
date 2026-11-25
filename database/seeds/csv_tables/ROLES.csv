@@ -1,0 +1,5 @@
+role_id,role_name,description
+1,CUSTOMER,Places and tracks own orders
+2,SALESPERSON,Processes orders assigned to their warehouse
+3,WAREHOUSE_MANAGER,Manages inventory and replenishment for assigned warehouse
+4,ADMIN,System-wide administration and reporting

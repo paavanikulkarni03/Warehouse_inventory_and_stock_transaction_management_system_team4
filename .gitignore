@@ -1,0 +1,37 @@
+
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables - protect real credentials
+.env
+.env.local
+.env.*.local
+.env.*
+**/.env
+**/.env.*
+
+# Allow safe environment templates
+!.env.example
+!.env.*.example
+!**/.env.example
+!**/.env.*.example
+
+# Build outputs
+frontend/dist/
+frontend/build/
+backend/dist/
+
+# Logs and coverage
+*.log
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

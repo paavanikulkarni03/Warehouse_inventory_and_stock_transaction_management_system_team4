@@ -1,0 +1,38 @@
+{
+  "name": "warehouse-inventory-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API and 5-engine core for Warehouse Inventory and Stock Transaction Management System",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node src/engines/E2-database/scripts/initDb.js",
+    "db:seed": "node src/engines/E2-database/scripts/seedDb.js",
+    "db:setup": "node src/engines/E2-database/scripts/initDb.js && node src/engines/E2-database/scripts/seedDb.js",
+    "test:e1": "cross-env NODE_ENV=test jest src/engines/E1-allocation/tests --runInBand",
+    "test:e2": "cross-env NODE_ENV=test jest src/engines/E2-database/tests --runInBand",
+    "test:e3": "cross-env NODE_ENV=test jest src/engines/E3-concurrency/tests --runInBand",
+    "test:e4": "cross-env NODE_ENV=test jest src/engines/E4-web/tests --runInBand",
+    "test:e5": "cross-env NODE_ENV=test jest src/engines/E5-verification/tests --runInBand",
+    "test:unit": "cross-env NODE_ENV=test jest src/engines/E1-allocation/tests src/engines/E3-concurrency/tests src/engines/E4-web/tests src/engines/E5-verification/tests --runInBand",
+    "test:integration": "cross-env NODE_ENV=test jest tests/api.integration.test.js --runInBand",
+    "test:all": "cross-env NODE_ENV=test jest --runInBand",
+    "report:e5": "node src/engines/E5-verification/scripts/generateReport.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

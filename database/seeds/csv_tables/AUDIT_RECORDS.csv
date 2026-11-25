@@ -1,0 +1,7 @@
+audit_id,user_id,action_type,entity_type,entity_id,details,timestamp
+7001,6,ORDER_CREATED,ORDERS,1001,Demo order created,2026-11-20 10:15:00
+7002,2,ORDER_DELIVERED,ORDERS,1001,COD collected; demo record,2026-11-20 18:00:00
+7003,6,ORDER_CREATED,ORDERS,1002,Demo order created,2026-11-21 14:30:00
+7004,3,ORDER_PROCESSING,ORDERS,1002,Salesperson started processing,2026-11-21 15:00:00
+7005,6,ORDER_CREATED,ORDERS,1003,Demo order created,2026-11-22 11:00:00
+7006,4,RESERVATION_CREATED,RESERVATIONS,3003,Stock reserved for order 1003,2026-11-22 11:01:00
