@@ -9,7 +9,7 @@ describe('E5 – Requirements and Verification Engine', () => {
     expect(summary.mappedRequirements).toBe(20);
     expect(summary.coveragePercent).toBe(100);
 
-    const repoRoot = path.resolve(__dirname, '../../../../');
+    const repoRoot = path.resolve(__dirname, '../../../../../');
     for (const req of summary.requirements) {
       for (const relPath of req.suites) {
         expect(fs.existsSync(path.join(repoRoot, relPath))).toBe(true);

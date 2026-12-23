@@ -3,10 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiRequest } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { StatusBadge } from '../components/Common';
+import { CategoryIllustration } from '../components/CategoryIllustration';
 
 export function CataloguePage() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
+  const [productId, setProductId] = useState('');
   const [category, setCategory] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,6 +30,19 @@ export function CataloguePage() {
     }
   };
 
+  const fetchProductById = async (id) => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest(`/products/${id}`);
+      setProducts(res.data ? [res.data] : []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchProducts('', '');
   }, []);
@@ -39,13 +54,17 @@ export function CataloguePage() {
       <div className="card">
         <h2>Hubballi Oil Product Catalogue</h2>
         <p className="muted">
-          Live catalogue retrieved from MySQL. Orders are fulfilled from the nearest eligible Hubballi sub-warehouse.
+          Explore trusted oils and find the right product for your everyday needs.
         </p>
         <form
           className="row"
           onSubmit={(e) => {
             e.preventDefault();
-            fetchProducts(search, category);
+            if (productId) {
+              fetchProductById(productId);
+            } else {
+              fetchProducts(search, category);
+            }
           }}
         >
           <div style={{ flex: '2 1 220px' }}>
@@ -53,6 +72,16 @@ export function CataloguePage() {
               placeholder="Search by product name or category..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div style={{ flex: '1 1 150px' }}>
+            <input
+              type="number"
+              min="1"
+              placeholder="Search by Product ID..."
+              aria-label="Search by Product ID"
+              value={productId}
+              onChange={(e) => setProductId(e.target.value)}
             />
           </div>
           <div style={{ flex: '1 1 180px' }}>
@@ -74,6 +103,7 @@ export function CataloguePage() {
         <div className="grid">
           {products.map((product) => (
             <div className="card" key={product.product_id}>
+              <CategoryIllustration category={product.category} />
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span className="badge badge-info">{product.category}</span>
                 <StatusBadge status={product.status} />

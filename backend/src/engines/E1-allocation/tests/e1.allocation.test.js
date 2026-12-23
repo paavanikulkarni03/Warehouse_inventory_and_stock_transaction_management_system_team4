@@ -95,4 +95,172 @@ describe('E1 – Searching and Allocation Engine (Hubballi)', () => {
     expect(result.recommendedWarehouse.warehouseId).toBe(2);
     expect(result.rankings.map((r) => r.warehouseId)).toEqual([2, 3, 4]);
   });
+
+  test('uses binary search for product ID and name, then allocates actual inventory', () => {
+    const products = [
+      { product_id: 2, name: 'Saffola Sunflower Oil 1L' },
+      { product_id: 1, name: 'Fortune Sunflower Oil 1L' },
+    ];
+    const inventoryRows = [
+      { warehouse_id: 2, product_id: 1, total_stock: 20, reserved_stock: 0, quarantined_stock: 0 },
+    ];
+
+    expect(E1.binarySearchProduct(products, { productId: 1 }).name).toBe(
+      'Fortune Sunflower Oil 1L'
+    );
+    expect(E1.binarySearchProduct(products, { productName: 'saffola sunflower oil 1l' }).product_id).toBe(
+      2
+    );
+
+    const allocation = E1.searchAndAllocateProduct({
+      products,
+      inventoryRows,
+      productId: 1,
+      quantity: 5,
+      warehouseId: 2,
+    });
+    expect(allocation.status).toBe('ALLOCATED');
+    expect(allocation.allocatedQuantity).toBe(5);
+    expect(allocation.remainingStock).toBe(15);
+
+    const missing = E1.searchAndAllocateProduct({
+      products,
+      inventoryRows,
+      productId: 99,
+      quantity: 5,
+    });
+    expect(missing.status).toBe('PRODUCT_NOT_FOUND');
+
+    const insufficient = E1.searchAndAllocateProduct({
+      products,
+      inventoryRows,
+      productId: 1,
+      quantity: 21,
+      warehouseId: 2,
+    });
+    expect(insufficient.status).toBe('INSUFFICIENT_STOCK');
+    expect(insufficient.allocatedQuantity).toBe(0);
+  });
+
+  test('uses a min-heap to skip nearer insufficient warehouses', () => {
+    const warehouses = [
+      { warehouse_id: 10, name: 'A', latitude: 15.3692, longitude: 75.1217 },
+      { warehouse_id: 11, name: 'B', latitude: 15.3665, longitude: 75.1436 },
+      { warehouse_id: 12, name: 'C', latitude: 15.3442, longitude: 75.1342 },
+    ];
+    const inventoryRows = [
+      { warehouse_id: 10, product_id: 1, available_stock: 5 },
+      { warehouse_id: 11, product_id: 1, available_stock: 20 },
+      { warehouse_id: 12, product_id: 1, available_stock: 30 },
+    ];
+
+    const result = E1.recommendNearestWarehouse({
+      warehouses,
+      inventoryRows,
+      productId: 1,
+      quantity: 15,
+      customerLocation: { localityPreset: 'vidyanagar' },
+    });
+
+    expect(result.status).toBe('ALLOCATED');
+    expect(result.selectedWarehouse.warehouseId).toBe(11);
+    expect(result.rejectedWarehouses[0].reason).toBe('INSUFFICIENT_STOCK');
+
+    const unavailable = E1.recommendNearestWarehouse({
+      warehouses,
+      inventoryRows,
+      productId: 1,
+      quantity: 31,
+      customerLocation: { localityPreset: 'vidyanagar' },
+    });
+    expect(unavailable.status).toBe('UNAVAILABLE');
+    expect(unavailable.selectedWarehouse).toBeNull();
+
+    const missingCoordinates = E1.recommendNearestWarehouse({
+      warehouses: [
+        { warehouse_id: 20, name: 'Missing coordinates' },
+      ],
+      inventoryRows: [],
+      productId: 1,
+      quantity: 1,
+      customerLocation: { localityPreset: 'vidyanagar' },
+    });
+    expect(missingCoordinates.status).toBe('UNAVAILABLE');
+    expect(missingCoordinates.rejectedWarehouses[0].reason).toBe('MISSING_COORDINATES');
+  });
+
+  test('prioritizes simultaneous orders by timestamp, quantity, then order ID', () => {
+    const result = E1.processSimultaneousOrders({
+      availableStock: 10,
+      orders: [
+        {
+          orderId: 2,
+          quantity: 6,
+          timestamp: '2026-12-17T10:30:15.123457Z',
+        },
+        {
+          orderId: 1,
+          quantity: 7,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+      ],
+    });
+
+    expect(result.allocations.map((allocation) => allocation.orderId)).toEqual([1]);
+    expect(result.pending.map((order) => order.orderId)).toEqual([2]);
+    expect(result.remainingStock).toBe(3);
+
+    const tieResult = E1.processSimultaneousOrders({
+      availableStock: 10,
+      orders: [
+        {
+          orderId: 9,
+          quantity: 7,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+        {
+          orderId: 8,
+          quantity: 6,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+      ],
+    });
+    expect(tieResult.allocations.map((allocation) => allocation.orderId)).toEqual([8]);
+
+    const orderIdTieResult = E1.processSimultaneousOrders({
+      availableStock: 10,
+      orders: [
+        {
+          orderId: 20,
+          quantity: 6,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+        {
+          orderId: 19,
+          quantity: 6,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+      ],
+    });
+    expect(orderIdTieResult.allocations.map((allocation) => allocation.orderId)).toEqual([19]);
+
+    const allFulfilled = E1.processSimultaneousOrders({
+      availableStock: 10,
+      orders: [
+        {
+          orderId: 30,
+          quantity: 4,
+          timestamp: '2026-12-17T10:30:15.123456Z',
+        },
+        {
+          orderId: 31,
+          quantity: 6,
+          timestamp: '2026-12-17T10:30:15.123457Z',
+        },
+      ],
+    });
+    expect(allFulfilled.status).toBe('ALL_FULFILLED');
+    expect(allFulfilled.allocations).toHaveLength(2);
+    expect(allFulfilled.remainingStock).toBe(0);
+  });
 });

@@ -37,10 +37,10 @@ export function LoginPage({ staffMode = false }) {
         </p>
         {error && <div className="alert alert-error">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <label>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="user@warehouse.demo" />
-          <label>Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <label htmlFor="login-email">Email</label>
+          <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="user@warehouse.demo" />
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <button className="btn" type="submit" disabled={submitting}>
             {submitting ? 'Signing in...' : 'Login'}
           </button>
@@ -84,12 +84,12 @@ export function RegisterPage() {
         <h2>Customer Registration</h2>
         {error && <div className="alert alert-error">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <label>Full Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
-          <label>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <label>Password (min 6 chars)</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          <label htmlFor="register-name">Full Name</label>
+          <input id="register-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
+          <label htmlFor="register-email">Email</label>
+          <input id="register-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label htmlFor="register-password">Password (min 6 chars)</label>
+          <input id="register-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
           <button className="btn" type="submit" disabled={submitting}>
             {submitting ? 'Registering...' : 'Register'}
           </button>
