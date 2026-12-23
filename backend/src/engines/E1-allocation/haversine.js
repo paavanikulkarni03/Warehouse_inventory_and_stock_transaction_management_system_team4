@@ -13,16 +13,22 @@ function toRadians(degrees) {
  * @returns {number} Distance in km rounded to 3 decimal places
  */
 function calculateHaversineKm(lat1, lon1, lat2, lon2) {
-  const dLat = toRadians(Number(lat2) - Number(lat1));
-  const dLon = toRadians(Number(lon2) - Number(lon1));
+  const coordinates = [lat1, lon1, lat2, lon2].map(Number);
+  if (!coordinates.every(Number.isFinite)) {
+    throw new TypeError('Haversine coordinates must be finite numbers.');
+  }
+
+  const dLat = toRadians(coordinates[2] - coordinates[0]);
+  const dLon = toRadians(coordinates[3] - coordinates[1]);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRadians(Number(lat1))) *
-      Math.cos(toRadians(Number(lat2))) *
+    Math.cos(toRadians(coordinates[0])) *
+      Math.cos(toRadians(coordinates[2])) *
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
 
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const clampedA = Math.min(1, Math.max(0, a));
+  const c = 2 * Math.atan2(Math.sqrt(clampedA), Math.sqrt(1 - clampedA));
   return Number((EARTH_RADIUS_KM * c).toFixed(3));
 }
 

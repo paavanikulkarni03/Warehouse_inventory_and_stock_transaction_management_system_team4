@@ -101,8 +101,9 @@ export function CheckoutPage() {
             </div>
           )}
 
-          <label>Full Delivery Address (Hubballi)</label>
+          <label htmlFor="checkout-delivery-address">Full Delivery Address (Hubballi)</label>
           <textarea
+            id="checkout-delivery-address"
             rows="2"
             value={deliveryAddress}
             onChange={(e) => setDeliveryAddress(e.target.value)}

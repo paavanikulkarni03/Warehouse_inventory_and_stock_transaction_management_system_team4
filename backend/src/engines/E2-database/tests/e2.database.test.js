@@ -163,7 +163,7 @@ describe('E2 – Database and Transaction Management Engine (MySQL 8.0)', () => 
     );
     expect(inv[0].reserved_stock).toBe(0);
 
-    const expiryResult = await E2.expireOverduePendingOrders({ dbName: testDb });
+    const { result: expiryResult } = await E2.expireOverduePendingOrders({ dbName: testDb });
     expect(expiryResult.cancelledOrders).toContain(pending.orderId);
 
     const updatedOrder = await E2.getOrderById(pending.orderId, pool);
@@ -179,7 +179,7 @@ describe('E2 – Database and Transaction Management Engine (MySQL 8.0)', () => 
       dbName: testDb,
     });
 
-    const delivered = await E2.updateOrderStatusTransaction({
+    const { result: delivered } = await E2.updateOrderStatusTransaction({
       orderId: order.orderId,
       newStatus: 'DELIVERED',
       actorUserId: 2,
@@ -190,7 +190,7 @@ describe('E2 – Database and Transaction Management Engine (MySQL 8.0)', () => 
     expect(delivered.paymentStatus).toBe('PAID');
 
     const orderItemId = order.items[0].orderItemId;
-    const retReq = await E2.createReturnRequestTransaction({
+    const { result: retReq } = await E2.createReturnRequestTransaction({
       orderItemId,
       quantity: 1,
       customerId: 6,
@@ -199,7 +199,7 @@ describe('E2 – Database and Transaction Management Engine (MySQL 8.0)', () => 
     expect(retReq.status).toBe('REQUESTED');
     expect(retReq.needsVerification).toBe(false);
 
-    const inspected = await E2.inspectReturnTransaction({
+    const { result: inspected } = await E2.inspectReturnTransaction({
       returnId: retReq.returnId,
       conditionStatus: 'DAMAGED',
       disposition: 'QUARANTINE',
@@ -226,7 +226,7 @@ describe('E2 – Database and Transaction Management Engine (MySQL 8.0)', () => 
       `DELETE FROM Audit_Records WHERE entity_type = 'ORDERS' AND entity_id = 1001 AND action_type = 'ORDER_DELIVERED'`
     );
 
-    const retReq = await E2.createReturnRequestTransaction({
+    const { result: retReq } = await E2.createReturnRequestTransaction({
       orderItemId: 2001,
       quantity: 1,
       customerId: 6,

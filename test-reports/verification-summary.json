@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-11-25T04:30:48.053Z",
+  "locationScope": "Hubballi, Karnataka, India",
+  "traceability": {
+    "totalRequirements": 20,
+    "mappedRequirements": 20,
+    "coveragePercent": 100
+  },
+  "suites": {
+    "E1+E3+E4+E5 Unit & Contract Tests": {
+      "status": "PASSED",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "total": 18
+    },
+    "E2 & API Real-MySQL Integration Tests": {
+      "status": "NOT RUN (requires local MySQL .env credentials)",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "Playwright Browser E2E Tests": {
+      "status": "NOT RUN (requires local MySQL .env credentials & running dev servers)",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "total": 0
+    }
+  }
+}

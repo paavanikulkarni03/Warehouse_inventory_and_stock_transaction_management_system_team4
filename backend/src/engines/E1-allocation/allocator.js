@@ -1,5 +1,6 @@
 const { calculateHaversineKm } = require('./haversine');
 const { resolveAndValidateCustomerLocation } = require('./hubballiLocations');
+const { MinHeap } = require('./minHeap');
 
 const metrics = {
   evaluations: 0,
@@ -62,6 +63,29 @@ function evaluateSubWarehouses({ warehouses, inventoryRows, items, customerLocat
   const subWarehouses = warehouses.filter((w) => w.type === 'SUB');
 
   for (const wh of subWarehouses) {
+    if (
+      wh.latitude === undefined ||
+      wh.latitude === null ||
+      wh.longitude === undefined ||
+      wh.longitude === null ||
+      !Number.isFinite(Number(wh.latitude)) ||
+      !Number.isFinite(Number(wh.longitude))
+    ) {
+      rejectedWarehouses.push({
+        warehouseId: wh.warehouse_id,
+        name: wh.name,
+        address: wh.address,
+        distanceKm: null,
+        reasons: [
+          {
+            code: 'MISSING_COORDINATES',
+            message: 'Warehouse latitude and longitude are required.',
+          },
+        ],
+      });
+      continue;
+    }
+
     const distanceKm = calculateHaversineKm(
       validatedLocation.latitude,
       validatedLocation.longitude,
@@ -156,15 +180,24 @@ function evaluateSubWarehouses({ warehouses, inventoryRows, items, customerLocat
     }
   }
 
-  // Sort eligible sub-warehouses by nearest Haversine distance, tie-breaking by warehouseId
-  eligibleWarehouses.sort((a, b) => a.distanceKm - b.distanceKm || a.warehouseId - b.warehouseId);
-  rejectedWarehouses.sort((a, b) => a.distanceKm - b.distanceKm || a.warehouseId - b.warehouseId);
+  const distanceComparator = (a, b) => {
+    const distanceA = a.distanceKm === null ? Number.POSITIVE_INFINITY : a.distanceKm;
+    const distanceB = b.distanceKm === null ? Number.POSITIVE_INFINITY : b.distanceKm;
+    return distanceA - distanceB || a.warehouseId - b.warehouseId;
+  };
+  const eligibleHeap = new MinHeap(distanceComparator);
+  const rejectedHeap = new MinHeap(distanceComparator);
+  eligibleWarehouses.forEach((warehouse) => eligibleHeap.push(warehouse));
+  rejectedWarehouses.forEach((warehouse) => rejectedHeap.push(warehouse));
+  const sortedEligibleWarehouses = eligibleHeap.drain();
+  const sortedRejectedWarehouses = rejectedHeap.drain();
 
-  const selectedWarehouse = eligibleWarehouses.length > 0 ? eligibleWarehouses[0] : null;
+  const selectedWarehouse =
+    sortedEligibleWarehouses.length > 0 ? sortedEligibleWarehouses[0] : null;
   const requiresReplenishment = selectedWarehouse === null;
 
   // Pick nearest active sub-warehouse as replenishment requestor if none is immediately eligible
-  const activeRejected = rejectedWarehouses.filter(
+  const activeRejected = sortedRejectedWarehouses.filter(
     (r) => !r.reasons.some((reason) => reason.code === 'WAREHOUSE_INACTIVE')
   );
   const replenishmentTargetWarehouse =
@@ -185,8 +218,8 @@ function evaluateSubWarehouses({ warehouses, inventoryRows, items, customerLocat
     selectedWarehouse,
     requiresReplenishment,
     replenishmentTargetWarehouse,
-    eligibleWarehouses,
-    rejectedWarehouses,
+    eligibleWarehouses: sortedEligibleWarehouses,
+    rejectedWarehouses: sortedRejectedWarehouses,
     processingTimeMs,
   };
   metrics.lastOutcome = outcome;
